@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  logging-service:
+    build:
+      context: .
+      dockerfile: logging_service/Dockerfile
+    ports:
+      - "8001:8001"
+    networks:
+      - microservices_net
+
+  counter-service:
+    build:
+      context: .
+      dockerfile: counter_service/Dockerfile
+    ports:
+      - "8002:8002"
+    networks:
+      - microservices_net
+
+  facade-service:
+    build:
+      context: .
+      dockerfile: facade_service/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - LOGGING_SVC_URL=http://logging-service:8001
+      - COUNTER_SVC_URL=http://counter-service:8002
+    depends_on:
+      - logging-service
+      - counter-service
+    networks:
+      - microservices_net
+
+networks:
+  microservices_net:
+    driver: bridge
